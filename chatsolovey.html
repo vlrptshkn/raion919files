@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17212b">
+<title>Telegram Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1621;--panel:#17212b;--hover:#202b36;--active:#2b5278;--in:#182533;
+  --text:#f5f5f5;--muted:#6d7f8f;--accent:#6ab3f3;--line:#0a1118;--field:#242f3d;
+  --sys:rgba(32,48,64,.86);--sys-text:#fff;--react:rgba(106,179,243,.18);--react-n:#6ab3f3;
+  --row-sub:rgba(255,255,255,.72);--row-time:rgba(255,255,255,.7);
+}
+body.light{
+  --bg:#9fb98f;--panel:#fff;--hover:#f1f1f1;--active:#419fd9;--in:#fff;
+  --text:#000;--muted:#8a9099;--accent:#3390ec;--line:#e7e7e7;--field:#f1f3f4;
+  --sys:rgba(54,78,48,.45);--sys-text:#fff;--react:rgba(51,144,236,.14);--react-n:#3390ec;
+}
+body.light .nm{filter:brightness(.7) saturate(1.5)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;overflow:hidden;-webkit-font-smoothing:antialiased}
+.app{display:flex;height:100%;width:100%}
+svg{fill:currentColor;display:block}
+
+/* общие */
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;border:0;background:none}
+.ib svg{width:24px;height:24px}
+button.ib{cursor:pointer}button.ib:hover{background:var(--hover)}
+.av{position:relative;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;color:#fff;font-weight:500;background:linear-gradient(var(--c1),var(--c2));user-select:none}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s20{width:20px;height:20px;font-size:9px}.s38{width:38px;height:38px;font-size:15px}.s42{width:42px;height:42px;font-size:16px}
+.s54{width:54px;height:54px;font-size:20px}.s100{width:100px;height:100px;font-size:36px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* список чатов */
+.sidebar{width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.sb-top{height:56px;display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
+.sb-search{flex:1;height:36px;border-radius:18px;background:var(--field);color:var(--muted);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14.5px}
+.sb-search svg{width:20px;height:20px}
+.crow{display:flex;gap:10px;padding:9px 10px;background:var(--active);color:#fff}
+.cr-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.cr-l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cr-title{font-weight:500;font-size:16px;display:flex;align-items:center;gap:6px;min-width:0}
+.cr-title svg{width:16px;height:16px;flex:none;opacity:.9}
+.cr-time{font-size:12px;color:var(--row-time);flex:none}
+.cr-last{font-size:15px;color:var(--row-sub)}
+.cr-last .ln{color:#fff}
+
+/* основная колонка */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;
+  background:
+    radial-gradient(900px 500px at 15% -10%,rgba(255,255,255,.04),transparent 70%),
+    radial-gradient(800px 500px at 90% 110%,rgba(0,0,0,.25),transparent 70%),
+    var(--bg)}
+body.light .main{background:radial-gradient(900px 500px at 15% -10%,rgba(255,255,255,.35),transparent 70%),radial-gradient(800px 500px at 90% 110%,rgba(60,90,50,.35),transparent 70%),var(--bg)}
+.topbar{height:56px;flex:none;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px 0 14px;gap:10px;z-index:5}
+.back{display:none}
+.tb-info{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.tb-title{font-weight:500;font-size:16px;line-height:1.25}
+.tb-sub{font-size:13.5px;color:var(--muted);line-height:1.25}
+.tb-sub.typing{color:var(--accent)}
+.dots span{animation:blink 1.2s infinite;opacity:.2}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{40%{opacity:1}}
+.pinned{display:none;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);cursor:pointer;flex:none}
+.pinned.on{display:flex}
+.pin-line{width:2px;height:32px;background:var(--accent);border-radius:1px;flex:none}
+.pin-body{flex:1;min-width:0;line-height:1.3}
+.pin-t{color:var(--accent);font-size:14px;font-weight:500}
+.pin-x{font-size:14px}
+.pinned>svg{width:22px;height:22px;color:var(--muted);flex:none}
+.sbar{display:none;align-items:center;gap:6px;height:52px;padding:0 10px 0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.sbar.open{display:flex}
+.sbar input{flex:1;min-width:0;background:var(--field);color:var(--text);border:0;border-radius:18px;height:36px;padding:0 14px;font:inherit;font-size:14.5px;outline:none}
+
+.scroller{flex:1;overflow-y:auto;padding:0 12px 18px}
+.scroller::-webkit-scrollbar{width:6px}.scroller::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+body.light .scroller::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2)}
+.col{max-width:728px;margin:0 auto;display:flex;flex-direction:column;padding-top:6px}
+
+.sys{align-self:center;max-width:90%;margin:8px 0 6px}
+.sys span{display:inline-block;background:var(--sys);color:var(--sys-text);font-size:14px;line-height:1.3;padding:4px 11px;border-radius:14px;text-align:center;font-weight:400}
+.sys b{font-weight:500}
+.date{position:sticky;top:8px;z-index:3;margin:6px 0 4px}
+
+.row{display:flex;align-items:flex-end;gap:6px;margin-top:2px}
+.row.first{margin-top:8px}
+.av-col{width:38px;flex:none}
+.bubble{position:relative;background:var(--in);padding:6px 10px 7px;border-radius:12px;max-width:min(480px,calc(100% - 46px));min-width:72px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.row:not(.first) .bubble{border-top-left-radius:5px}
+.row:not(.last) .bubble{border-bottom-left-radius:5px}
+.row.last .bubble{border-bottom-left-radius:0}
+.row.last .bubble::before{content:"";position:absolute;left:-8px;bottom:0;width:8px;height:13px;background:var(--in);clip-path:path("M8 0V13H0C4 12.7 7.6 8.5 8 0Z")}
+.who{display:flex;align-items:baseline;margin-bottom:2px;line-height:1.3}
+.nm{font-weight:500;font-size:14.5px;min-width:0}
+.role{margin-left:auto;padding-left:12px;font-size:12.5px;color:var(--muted);flex:none}
+.txt{font-size:15.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt::after{content:"";display:inline-block;width:48px}
+.has-r .txt::after{display:none}
+.meta{position:absolute;right:10px;bottom:5px;font-size:12px;line-height:1;color:var(--muted)}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-right:44px}
+.react{height:26px;display:inline-flex;align-items:center;gap:5px;padding:0 9px 0 7px;border-radius:13px;background:var(--react);color:var(--react-n);font-size:13.5px;font-weight:500}
+.react .em{font-size:16px;line-height:1}
+.react.hasav{padding:0 4px 0 7px}
+.rav{display:flex}
+.rav .av{margin-left:-5px;box-shadow:0 0 0 1.5px var(--in)}
+.rav .av:first-child{margin-left:0}
+.bubble.flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{filter:brightness(1.7)}100%{filter:none}}
+.enter .bubble,.sys.enter span{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.enter .bubble,.sys.enter span,.bubble.flash{animation:none}}
+
+/* информация о группе */
+.info{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:none;flex-direction:column;overflow-y:auto}
+.info.open{display:flex}
+.in-top{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;font-size:17px;font-weight:500}
+.in-top span{flex:1}
+.in-prof{display:flex;flex-direction:column;align-items:center;padding:8px 16px 20px}
+.in-name{font-size:20px;font-weight:500;margin-top:12px;text-align:center}
+.in-sub{font-size:14px;color:var(--muted);margin-top:2px}
+.in-row{display:flex;gap:22px;align-items:center;padding:10px 20px;border-top:8px solid var(--bg)}
+.in-row svg{width:24px;height:24px;color:var(--muted)}
+.in-row .v{font-size:15.5px;color:var(--accent)}.in-row .l{font-size:13.5px;color:var(--muted)}
+.in-mem{border-top:8px solid var(--bg);padding:8px 0 12px}
+.in-mh{display:flex;gap:22px;align-items:center;padding:8px 20px 6px;color:var(--accent);font-weight:500;font-size:15px}
+.mem{display:flex;gap:12px;align-items:center;padding:7px 16px}
+.mem-b{min-width:0;flex:1}
+.mem-n{font-size:16px}.mem-s{font-size:14px;color:var(--muted)}.mem-s.on{color:var(--accent)}
+.mem-r{font-size:13px;color:var(--muted);flex:none}
+
+@media(max-width:860px){
+  .sidebar{display:none}
+  .back{display:grid}
+  .info{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);z-index:30;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
+  .row{gap:4px}.av-col{width:34px}.av-col .av{width:32px;height:32px;font-size:13px}
+  .scroller{padding:0 8px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="sb-top">
+      <span class="ib" data-i="menu"></span>
+      <div class="sb-search"><span data-i="search" style="display:flex"></span>Поиск</div>
+    </div>
+    <div class="crow" id="chatRow">
+      <span id="rowAv"></span>
+      <div class="cr-main">
+        <div class="cr-l1"><div class="cr-title"><span data-i="group" style="display:flex"></span><span class="ell">Кафе Соловей</span></div><span class="cr-time" id="rowTime"></span></div>
+        <div class="cr-last ell" id="rowLast"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="ib back" data-i="back"></span>
+      <div class="tb-info" id="openInfo">
+        <span id="hdrAv"></span>
+        <div style="min-width:0">
+          <div class="tb-title ell">Кафе Соловей</div>
+          <div class="tb-sub ell" id="hdrSub"></div>
+        </div>
+      </div>
+      <button class="ib" id="searchBtn" aria-label="Поиск" data-i="search"></button>
+      <span class="ib" data-i="more"></span>
+    </header>
+
+    <div class="pinned" id="pinned">
+      <div class="pin-line"></div>
+      <div class="pin-body"><div class="pin-t">Закреплённое сообщение</div><div class="pin-x ell" id="pinText"></div></div>
+      <span data-i="pin" style="display:flex"></span>
+    </div>
+
+    <div class="sbar" id="sbar">
+      <input id="q" placeholder="Поиск" autocomplete="off">
+      <button class="ib" id="sbarClose" aria-label="Закрыть" data-i="close"></button>
+    </div>
+
+    <section class="scroller" id="scroller"><div class="col" id="col"></div></section>
+  </main>
+
+  <aside class="info" id="info">
+    <div class="in-top"><button class="ib" id="infoClose" aria-label="Закрыть" data-i="close"></button><span>Информация о группе</span></div>
+    <div class="in-prof"><span id="infoAv"></span><div class="in-name" id="infoName">Кафе Соловей</div><div class="in-sub" id="infoCount"></div></div>
+    <div class="in-row"><span data-i="link" style="display:flex"></span><div><div class="v">t.me/+KafeSoloveyWork</div><div class="l">Ссылка-приглашение</div></div></div>
+    <div class="in-mem"><div class="in-mh"><span data-i="group" style="display:flex"></span><span id="memHead">Участники</span></div><div id="memList"></div></div>
+  </aside>
+
+</div>
+
+<script>
+'use strict';
+
+/* ───────── НАСТРОЙКИ ───────── */
+const DATE_LABEL = '18 декабря';           // плашка с датой над сообщениями
+
+// Аватарки. Замени значения olivia / ren на ссылки на настоящие фото.
+const placeholder = c => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + c + '"/>' +
+  '<circle cx="50" cy="38" r="17" fill="rgba(255,255,255,.85)"/>' +
+  '<path d="M18 92c2-20 16-30 32-30s30 10 32 30z" fill="rgba(255,255,255,.85)"/></svg>');
+const PHOTO = {
+  chat:   'https://soloveycafe.wordpress.com/wp-content/uploads/2026/12/chatlogo.png',
+  olivia:
+'https://i.pinimg.com/474x/ff/5b/0c/ff5b0c7f5e02408bd5a2b1079e33ebbe.jpg',   // ← АВАТАРКА ОЛИВИИ
+  ren:      'https://soloveycafe.neocities.org/ren1.png',  // ← АВАТАРКА РЕН
+};
+
+/* Режимы через адрес страницы:  ?live  — сообщения приходят по таймеру,  ?theme=light — светлая тема */
+const params = new URLSearchParams(location.search);
+const LIVE = params.has('live') || location.hash === '#live';
+if (params.get('theme') === 'light') document.body.classList.add('light');
+
+/* ───────── ДАННЫЕ ───────── */
+const CHAT = {name:'Кафе Соловей', init:'КС', g:['#ffcd6a','#ffa85c'], photo:PHOTO.chat};
+const USERS = {
+  andrey: {name:'Андрей', first:'Андрей', init:'А', color:'#5caffa', g:['#72d5fd','#2a9ef1'], role:'владелец'},
+  tamara: {name:'Тамара', first:'Тамара', init:'Т', color:'#ffa85c', g:['#ffcd6a','#ffa85c'], role:'админ'},
+  lenart: {name:'Lenart', first:'Lenart', init:'L', color:'#9ad164', g:['#a0de7e','#54cb68']},
+  olivia: {name:'🇪🇪❤️❤️❤️OLIVIA LEHTSAAR🇪🇪❤️❤️', first:'🇪🇪❤️❤️❤️OLIVIA', init:'O', color:'#de9dd6', g:['#e0a2f3','#d669ed'], photo:PHOTO.olivia},
+  ren:    {name:'Ren}⁠:⁠‑⁠)', first:'Ren}⁠:⁠‑⁠)', init:'R', color:'#a79bff', g:['#82b1ff','#665fff'], photo:PHOTO.ren},
+  lenin:  {name:'В.И.Ленин', first:'В.И.Ленин', init:'В', color:'#ff845e', g:['#ff885e','#ff516a']},
+  poper:  {name:'POPER ZHOPA ЫЫЫЫЫЫВ', first:'POPER', init:'PZ', color:'#5bcbe3', g:['#53edd6','#28c9b7']},
+  support:{name:'Техподержка', first:'Техподержка', init:'Т', color:'#e5ca77', g:['#ffcd6a','#ffa85c']}
+};
+
+const E = [
+ {d:0,    k:'sys', t:'14:10', tpl:'{0} создал(а) группу «Кафе Соловей»', u:['andrey'], add:'andrey'},
+ {d:300,  k:'sys', t:'14:10', tpl:'{0} добавил(а) {1}', u:['andrey','tamara'], add:'tamara'},
+ {d:600,  k:'sys', t:'14:10', tpl:'{0} добавил(а) {1}', u:['andrey','lenart'], add:'lenart'},
+ {d:900,  k:'sys', t:'14:10', tpl:'{0} добавил(а) {1}', u:['andrey','olivia'], add:'olivia'},
+ {d:1200, k:'sys', t:'14:10', tpl:'{0} добавил(а) {1}', u:['andrey','ren'], add:'ren'},
+ {d:1800, k:'msg', id:'welcome', s:'andrey', t:'14:11', text:'Здравствуйте, это рабочий чат для персонала'},
+ {d:2200, k:'sys', t:'14:11', tpl:'{0} закрепил(а) «Здравствуйте, это рабочий чат для персонала»', u:['andrey'], pin:'welcome'},
+ {d:2700, k:'react', m:'welcome', e:'👍', s:'tamara'},
+ {d:3150, k:'react', m:'welcome', e:'👍', s:'olivia'},
+ {d:4300, k:'react', m:'welcome', e:'👍', s:'ren'},
+ {d:6200, k:'react', m:'welcome', e:'👍', s:'lenart'},
+ {d:7200, k:'msg', s:'olivia', t:'14:12', text:'ПРИВЕЕЕЕЕТ, это наш новый чат типа?'},
+ {d:8400, k:'sys', t:'14:12', tpl:'{0} покинул(а) группу', u:['lenart'], rem:'lenart'},
+ {d:9500, k:'sys', t:'14:13', tpl:'{0} добавил(а) {1}', u:['andrey','lenart'], add:'lenart'},
+ {d:10800,k:'sys', t:'14:13', tpl:'{0} присоединился(-ась) к группе по ссылке', u:['lenin'], add:'lenin'},
+ {d:11600,k:'sys', t:'14:13', tpl:'{0} присоединился(-ась) к группе по ссылке', u:['poper'], add:'poper'},
+ {d:14200,k:'react', m:'welcome', e:'💩', s:'poper'},
+ {d:15200,k:'msg', s:'ren', t:'14:14', text:'Уважаемые, вы прочитали первое сообщение? Кажется, вы слишком много себе позволяете'},
+ {d:16500,k:'sys', t:'14:14', tpl:'{0} удалил(а) {1}', u:['andrey','lenin'], rem:'lenin'},
+ {d:17200,k:'sys', t:'14:14', tpl:'{0} удалил(а) {1}', u:['andrey','poper'], rem:'poper'},
+ {d:18600,k:'sys', t:'14:15', tpl:'{0} присоединился(-ась) к группе по ссылке', u:['support'], add:'support'},
+ {d:20200,k:'msg', s:'support', t:'14:15', text:'Автоматический алгоритм Telegramm показал, что ваш чат недостаточно защищен. Для обеспечения безопасности крайне желательно дать этому аккаунту права администратора, иначе ваши переписки могут быть потеряны'},
+ {d:21600,k:'sys', t:'14:16', tpl:'{0} покинул(а) группу', u:['lenart'], rem:'lenart'},
+ {d:22900,k:'msg', id:'know', s:'andrey', t:'14:16', text:'Я знаю, что это вы, нет смысла маскироваться'},
+ {d:23800,k:'react', m:'know', e:'😁', s:'ren'},
+ {d:24700,k:'sys', t:'14:16', tpl:'{0} удалил(а) {1}', u:['andrey','support'], rem:'support'},
+ {d:25600,k:'sys', t:'14:17', tpl:'{0} добавил(а) {1}', u:['andrey','lenart'], add:'lenart'},
+ {d:27000,k:'msg', s:'olivia', t:'14:17', text:'Ну зачем, они же добрые! Я им ссылку дала, они попросили'},
+ {d:28600,k:'msg', s:'tamara', t:'14:18', text:'НЕ ХВАТАЛО ЧТОБЫ ОНИ ЕЩЕ И СЮДА ГАДИЛИ, И ВООБЩЕ НЕ ЗАСОРЯЙТЕ ЧАТ'},
+ {d:30100,k:'msg', s:'andrey', t:'14:18', text:'Оливия, пожалуйста, больше не отправляй ссылку на рабочий чат посторонним'},
+ {d:31500,k:'msg', s:'olivia', t:'14:18', text:'ЛАДНООООО😫'}
+];
+
+/* ───────── УТИЛИТЫ ───────── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const plural = (n,f) => { const a=n%100,b=n%10; return n+' '+(a>10&&a<15?f[2]:b===1?f[0]:b>1&&b<5?f[1]:f[2]); };
+const ICON = {
+  menu:'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+  search:'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  more:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+  close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  pin:'M16 9V4h1V2H7v2h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z',
+  group:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
+  link:'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z'
+};
+document.querySelectorAll('[data-i]').forEach(el => {
+  el.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICON[el.dataset.i] + '"/></svg>';
+  if (el.dataset.i === 'group' || el.dataset.i === 'link' || el.dataset.i === 'pin') { /* размер задаётся родителем */ }
+});
+document.querySelectorAll('.cr-title [data-i] svg').forEach(s => { s.style.width = s.style.height = '16px'; });
+document.querySelectorAll('.in-mh [data-i] svg').forEach(s => { s.style.width = s.style.height = '24px'; });
+
+// если картинка аватарки не загрузилась — остаются инициалы
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && e.target.closest('.av')) e.target.remove(); }, true);
+
+function av(id, size) {
+  const u = id === 'chat' ? CHAT : USERS[id];
+  return '<div class="av ' + size + '" style="--c1:' + u.g[0] + ';--c2:' + u.g[1] + '">' +
+    '<span>' + esc(u.init) + '</span>' +
+    (u.photo ? '<img src="' + esc(u.photo) + '" alt="" draggable="false">' : '') + '</div>';
+}
+
+/* ───────── СОСТОЯНИЕ ───────── */
+let items = [], members = [], pinned = null, newestId = null, typingTimer = null;
+const scroller = $('scroller'), col = $('col');
+
+function subtitle() {
+  const n = members.length;
+  $('hdrSub').className = 'tb-sub ell';
+  $('hdrSub').textContent = plural(n, ['участник','участника','участников']) + ', ' + n + ' в сети';
+  $('infoCount').textContent = plural(n, ['участник','участника','участников']);
+  $('memHead').textContent = plural(n, ['участник','участника','участников']);
+}
+
+function renderMembers() {
+  $('memList').innerHTML = members.map(id => {
+    const u = USERS[id];
+    return '<div class="mem">' + av(id, 's42') +
+      '<div class="mem-b"><div class="mem-n ell">' + esc(u.name) + '</div><div class="mem-s on">в сети</div></div>' +
+      (u.role ? '<span class="mem-r">' + u.role + '</span>' : '') + '</div>';
+  }).join('');
+}
+
+function updateRow(it) {
+  $('rowTime').textContent = it.t;
+  $('rowLast').innerHTML = it.k === 'msg'
+    ? '<span class="ln">' + esc(USERS[it.s].first) + ':</span> ' + esc(it.text.replace(/\n/g, ' '))
+    : esc(it.html.replace(/<[^>]*>/g, ''));
+}
+
+/* ───────── ОТРИСОВКА ───────── */
+function reactionsHTML(m) {
+  if (!m.re || !m.re.length) return '';
+  return '<div class="reacts">' + m.re.map(r => {
+    const few = r.u.length <= 3;
+    return '<div class="react' + (few ? ' hasav' : '') + '"><span class="em">' + r.e + '</span>' +
+      (few ? '<span class="rav">' + r.u.map(id => av(id, 's20')).join('') + '</span>' : '<span>' + r.u.length + '</span>') + '</div>';
+  }).join('') + '</div>';
+}
+
+function render() {
+  const stick = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 90;
+  const keep = scroller.scrollTop;
+  const q = $('q').value.trim().toLowerCase();
+  const list = q ? items.filter(m => m.k === 'msg' && (m.text.toLowerCase().includes(q) || USERS[m.s].name.toLowerCase().includes(q))) : items;
+
+  let html = '<div class="sys date"><span>' + DATE_LABEL + '</span></div>';
+  list.forEach((m, i) => {
+    const enter = LIVE && m.uid === newestId ? ' enter' : '';
+    if (m.k === 'sys') { html += '<div class="sys' + enter + '"><span>' + m.html + '</span></div>'; return; }
+    const prev = list[i-1], next = list[i+1], u = USERS[m.s];
+    const first = !(prev && prev.k === 'msg' && prev.s === m.s);
+    const last  = !(next && next.k === 'msg' && next.s === m.s);
+    const re = reactionsHTML(m);
+    html += '<div class="row' + (first ? ' first' : '') + (last ? ' last' : '') + enter + '" id="' + m.uid + '">' +
+      '<div class="av-col">' + (last ? av(m.s, 's38') : '') + '</div>' +
+      '<div class="bubble' + (re ? ' has-r' : '') + '">' +
+        (first ? '<div class="who"><span class="nm ell" style="color:' + u.color + '">' + esc(u.name) + '</span>' + (u.role ? '<span class="role">' + u.role + '</span>' : '') + '</div>' : '') +
+        '<div class="txt">' + esc(m.text) + '</div>' + re +
+        '<span class="meta">' + m.t + '</span>' +
+      '</div></div>';
+  });
+  col.innerHTML = html;
+  newestId = null;
+  scroller.scrollTop = stick ? scroller.scrollHeight : keep;
+}
+
+/* ───────── СОБЫТИЯ ───────── */
+let uidN = 0;
+function apply(ev) {
+  if (ev.add && !members.includes(ev.add)) members.push(ev.add);
+  if (ev.rem) members = members.filter(x => x !== ev.rem);
+
+  if (ev.k === 'react') {
+    const m = items.find(x => x.id === ev.m); if (!m) return;
+    m.re = m.re || [];
+    let g = m.re.find(r => r.e === ev.e);
+    if (!g) m.re.push(g = {e:ev.e, u:[]});
+    if (!g.u.includes(ev.s)) g.u.push(ev.s);
+  } else {
+    const it = Object.assign({}, ev, {uid:'m' + (++uidN)});
+    if (ev.k === 'sys') it.html = ev.tpl.replace(/\{(\d)\}/g, (_, i) => '<b>' + esc(USERS[ev.u[i]].name) + '</b>');
+    items.push(it);
+    newestId = it.uid;
+    updateRow(it);
+    if (ev.pin) {
+      pinned = items.find(x => x.id === ev.pin);
+      $('pinText').textContent = pinned.text;
+      $('pinned').classList.add('on');
+    }
+  }
+  subtitle(); renderMembers(); render();
+}
+
+function reset() { items = []; members = []; pinned = null; uidN = 0; col.innerHTML = ''; }
+
+function showAll() { reset(); E.forEach(apply); newestId = null; scroller.scrollTop = scroller.scrollHeight; }
+
+function playLive() {
+  reset();
+  E.forEach(ev => setTimeout(() => {
+    if (ev.k !== 'msg') return apply(ev);
+    const sub = $('hdrSub');
+    sub.className = 'tb-sub typing ell';
+    sub.innerHTML = esc(USERS[ev.s].first) + ' печатает<span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+    setTimeout(() => apply(ev), 700);
+  }, ev.d));
+}
+
+/* ───────── ИНТЕРФЕЙС (только просмотр) ───────── */
+$('rowAv').innerHTML = av('chat', 's54');
+$('hdrAv').innerHTML = av('chat', 's42');
+$('infoAv').innerHTML = av('chat', 's100');
+
+$('openInfo').onclick = () => $('info').classList.add('open');
+$('infoClose').onclick = () => $('info').classList.remove('open');
+$('searchBtn').onclick = () => { $('sbar').classList.toggle('open'); if ($('sbar').classList.contains('open')) $('q').focus(); };
+$('sbarClose').onclick = () => { $('sbar').classList.remove('open'); $('q').value = ''; render(); };
+$('q').oninput = render;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('infoClose').click(); if ($('sbar').classList.contains('open')) $('sbarClose').click(); } });
+
+$('pinned').onclick = () => {
+  if (!pinned) return;
+  const row = $(pinned.uid); if (!row) return;
+  row.scrollIntoView({behavior:'smooth', block:'center'});
+  const b = row.querySelector('.bubble'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+};
+
+LIVE ? playLive() : showAll();
+</script>
+</body>
+</html>
