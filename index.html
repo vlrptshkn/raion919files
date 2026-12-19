@@ -104,21 +104,13 @@
     }
   }
 
-  fetch('https://ipapi.co/json/')
+  fetch('https://ipwho.is/')
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      setData(d.country_code, d.region || d.city, d.timezone);
+      if (!d || d.success === false) return;
+      setData(d.country_code, d.region || d.city, d.timezone && d.timezone.id);
     })
     .catch(function () {
-      fetch('https://ipwho.is/')
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          setData(d.country_code, d.region || d.city, d.timezone && d.timezone.id);
-        })
-        .catch(function () {
-          el.textContent = '🌐';
-          el.style.opacity = '1';
-        });
     });
 })();
 </script>
