@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Флаг посетителя</title>
 <style>
   html, body {
@@ -9,39 +10,53 @@
     padding: 0;
     background: transparent;
     overflow: hidden;
+    width: 100%;
+    height: 100%;
   }
   body {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100vw;
-    height: 100vh;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 6px 10px;
+    box-sizing: border-box;
     font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   }
   #line {
-    font-size: 10px;
-    line-height: 1;
-    color: #ffffff;
-    text-shadow: 0 0 2px #000, 0 1px 2px #000;
+    display: inline-block;
+    font-size: 11px;
+    line-height: 1.2;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 999px;
+    padding: 3px 9px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8);
     white-space: nowrap;
     user-select: none;
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: opacity .35s ease;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   @media (min-width: 768px) {
-    #line { font-size: 11px; }
+    #line { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #line { transition: none; }
   }
 </style>
 </head>
 <body>
-  <span id="line"></span>
+  <span id="line" aria-hidden="true"></span>
 
 <script>
-(function() {
+(function () {
   var el = document.getElementById('line');
+  var flag = '';
   var region = '';
   var tz = 'UTC';
   var showTime = false;
+  var interval = null;
 
   function codeToFlag(code) {
     if (!code || code.length !== 2) return '';
@@ -70,10 +85,9 @@
   }
 
   function render() {
-    el.textContent = flag + (showTime ? timeStr() : region);
+    var text = flag + (showTime ? ' ' + timeStr() : (region ? ' ' + region : ''));
+    el.textContent = text;
   }
-
-  var flag = '';
 
   function setData(code, reg, zone) {
     flag = codeToFlag(code);
@@ -82,25 +96,29 @@
     showTime = false;
     render();
     el.style.opacity = '1';
+    if (!interval) {
+      interval = setInterval(function () {
+        showTime = !showTime;
+        render();
+      }, 5000);
+    }
   }
 
-  setInterval(function() {
-    showTime = !showTime;
-    render();
-  }, 5000);
-
   fetch('https://ipapi.co/json/')
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
       setData(d.country_code, d.region || d.city, d.timezone);
     })
-    .catch(function() {
+    .catch(function () {
       fetch('https://ipwho.is/')
-        .then(function(r) { return r.json(); })
-        .then(function(d) {
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
           setData(d.country_code, d.region || d.city, d.timezone && d.timezone.id);
         })
-        .catch(function() {});
+        .catch(function () {
+          el.textContent = '🌐';
+          el.style.opacity = '1';
+        });
     });
 })();
 </script>
