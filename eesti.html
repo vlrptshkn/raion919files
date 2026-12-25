@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eesti keel — эстонский с нуля</title>
+<meta name="description" content="Ежедневный курс эстонского языка с нуля: 14 уроков, слова, упражнения, сохранение прогресса.">
+<style>
+:root{--bg:#f4f7fb;--c:#fff;--t:#14202b;--m:#5b6b7a;--b:#0072CE;--ok:#2e9e5b;--bad:#d64545;--l:#dbe3ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1620;--c:#17222f;--t:#e6edf5;--m:#93a4b5;--l:#2a3a4b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:17px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.flag{height:8px;background:linear-gradient(#0072CE 33.3%,#000 33.3% 66.6%,#fff 66.6%);border-bottom:1px solid var(--l)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+header h1{margin:0;font-size:1.7em}header p{margin:2px 0 14px;color:var(--m)}
+h2{font-size:1.25em;margin:20px 0 8px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:16px;margin:10px 0}
+.hero{animation:in .4s both}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.stats{display:flex;gap:8px;text-align:center;margin-bottom:12px}.stats div{flex:1;color:var(--m);font-size:.8em}
+.stats b{display:block;font-size:1.7em;color:var(--b)}
+.bar{height:10px;background:var(--l);border-radius:6px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--b);transition:width .6s}
+button{font:inherit;cursor:pointer;color:var(--t)}
+.btn{background:var(--b);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:46px;font-weight:600;width:100%}
+.btn:active{transform:scale(.98)}
+.link{background:none;border:0;color:var(--b);padding:10px 2px;min-height:44px}
+.list{display:grid;gap:8px}
+.les{display:flex;align-items:center;gap:12px;text-align:left;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px 14px;min-height:52px}
+.les span{width:30px;height:30px;border-radius:50%;background:var(--l);display:grid;place-items:center;font-weight:700;flex:none}
+.les em{flex:1;font-style:normal}.les small{color:var(--m)}
+.les.done span{background:var(--ok);color:#fff}.les:disabled{opacity:.5;cursor:not-allowed}
+.note{background:var(--c);border-left:4px solid var(--b);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--m)}
+.words{display:grid;gap:8px;margin:12px 0 16px}
+.w{display:flex;justify-content:space-between;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:8px 8px 8px 14px}
+.w b{display:block;font-size:1.1em}.w span{color:var(--m);font-size:.9em}
+.sp{background:none;border:0;font-size:1.3em;min-width:44px;min-height:44px}
+.prog{color:var(--m);text-align:center;margin-bottom:4px}
+.q h2{margin:4px 0 14px;font-size:1.6em}.q .p{color:var(--m)}
+.opts{display:grid;gap:8px}
+.opt{background:var(--bg);border:2px solid var(--l);border-radius:10px;padding:12px;min-height:48px;text-align:left}
+.opt.ok{border-color:var(--ok);background:rgba(46,158,91,.15)}.opt.bad{border-color:var(--bad);background:rgba(214,69,69,.15)}
+input{font:inherit;width:100%;padding:12px;border:2px solid var(--l);border-radius:10px;background:var(--bg);color:var(--t);margin-bottom:10px}
+input:focus{outline:none;border-color:var(--b)}
+.hint{color:var(--m);font-size:.8em;margin-top:8px}
+.good{color:var(--ok);font-weight:700;margin:12px 0 4px}.wrong{color:var(--bad);font-weight:700;margin:12px 0 4px}
+.pair{color:var(--m);margin:0 0 10px}.big{font-size:2.4em;font-weight:700;color:var(--b);margin:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:10px;max-width:90%;font-size:.9em;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<div class="wrap">
+  <header><h1>Eesti keel</h1><p>Эстонский с нуля: один урок в день, прогресс сохраняется</p></header>
+  <main id="app"></main>
+</div>
+<div id="toast"></div>
+<script>
+const L=[
+['Приветствия','Ударение в эстонском почти всегда падает на первый слог: TE-re, AI-täh. Читается как пишется.',['tere|привет, здравствуйте','head aega|до свидания','aitäh|спасибо','palun|пожалуйста','jah|да','ei|нет','vabandust|извините','tere hommikust|доброе утро']],
+['Особые буквы','Õ читается между «ы» и «о», ä как «э», ö как немецкое ö, ü как немецкое ü. Долгие гласные пишутся двойными: öö, süüa.',['õun|яблоко','päev|день','öö|ночь','üks|один','kõik|всё, все','sõber|друг','süüa|есть (кушать)','tänav|улица']],
+['Я, ты, он','Рода в эстонском нет: tema значит и «он», и «она». Глагол olema (быть): ma olen, sa oled, tema on.',['mina|я','sina|ты','tema|он, она','meie|мы','teie|вы','nemad|они','olen|я есть, я являюсь','on|есть, является']],
+['Числа 1–10','Считаем до десяти. Числа часто пригодятся в магазине и на транспорте.',['üks|один','kaks|два','kolm|три','neli|четыре','viis|пять','kuus|шесть','seitse|семь','kaheksa|восемь','üheksa|девять','kümme|десять']],
+['Семья','Слова семьи короткие и их легко запомнить: ema, isa, õde.',['ema|мама','isa|папа','vend|брат','õde|сестра','laps|ребёнок','poeg|сын','tütar|дочь','perekond|семья']],
+['Еда и напитки','Полезно в кафе: kohv ja leib. Слово tee значит и «чай», и «дорога».',['leib|хлеб','vesi|вода','piim|молоко','kohv|кофе','tee|чай','liha|мясо','kala|рыба','juust|сыр']],
+['Цвета','Прилагательные в эстонском согласуются с существительным, но пока просто учим базовые формы.',['punane|красный','sinine|синий','roheline|зелёный','kollane|жёлтый','must|чёрный','valge|белый','hall|серый','pruun|коричневый']],
+['Дни недели','Почти все дни оканчиваются на -päev («день»): esmas-päev, teisi-päev. Исключение: reede.',['esmaspäev|понедельник','teisipäev|вторник','kolmapäev|среда','neljapäev|четверг','reede|пятница','laupäev|суббота','pühapäev|воскресенье','nädal|неделя']],
+['Иметь: mul on','Вместо «я имею» говорят «у меня есть»: mul on raamat. Mul значит «у меня», sul «у тебя», tal «у него/неё».',['mul on|у меня есть','sul on|у тебя есть','tal on|у него, у неё есть','raamat|книга','auto|машина','kass|кошка','koer|собака','maja|дом']],
+['Вопросы','Вопросительные слова ставят в начало: Kus sa elad? («Где ты живёшь?»).',['kes|кто','mis|что','kus|где','millal|когда','miks|почему','kuidas|как','kui palju|сколько','kust|откуда']],
+['Глаголы: я делаю','В первом лице единственного числа глаголы оканчиваются на -n: ma söön, ma joon. Ma значит «я» (кратко от mina).',['ma söön|я ем','ma joon|я пью','ma loen|я читаю','ma kirjutan|я пишу','ma räägin|я говорю','ma tahan|я хочу','ma tean|я знаю','ma armastan|я люблю']],
+['В городе','Слово kohvik («кафе») ты уже почти знаешь. Эстонские слова часто похожи на международные.',['linn|город','pood|магазин','raamatukogu|библиотека','kool|школа','haigla|больница','jaam|вокзал, станция','kohvik|кафе','park|парк']],
+['Время','Kell значит и «часы», и «час на часах»: Mis kell on? («Который час?»).',['kell|часы, время','tund|час','minut|минута','täna|сегодня','homme|завтра','eile|вчера','hommik|утро','õhtu|вечер']],
+['Полезные фразы','Финальный урок: фразы для первого разговора. Выучи их целиком, не по словам.',['Mis su nimi on?|Как тебя зовут?','Minu nimi on|Меня зовут','Ma ei saa aru|Я не понимаю','Kui palju see maksab?|Сколько это стоит?','Palun räägi aeglasemalt|Пожалуйста, говори медленнее','Head isu!|Приятного аппетита','Palju õnne!|Поздравляю!','Kuidas läheb?|Как дела?']]
+].map(([t,n,w])=>({t,n,w:w.map(x=>x.split('|'))}));
+
+const KEY='eesti_course_v1',app=document.querySelector('#app'),$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const days=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const fresh=()=>({start:ymd(new Date()),done:{},weak:[],streak:0,last:''});
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.start)st=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const avail=()=>Math.min(L.length,Math.max(0,days(st.start,ymd(new Date())))+1);
+const unlocked=i=>i<avail()&&(i===0||!!st.done[i-1]);
+const todayIdx=()=>{for(let i=0;i<L.length;i++)if(!st.done[i])return unlocked(i)?i:-1;return -2};
+const streakNow=()=>st.last&&days(st.last,ymd(new Date()))<=1?st.streak:0;
+let Q;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function say(t){
+  if(!('speechSynthesis' in window))return toast('Озвучка не поддерживается этим браузером');
+  const v=speechSynthesis.getVoices().find(v=>/^et/i.test(v.lang));
+  if(!v)return toast('В этом браузере нет эстонского голоса. Послушай слово в переводчике.');
+  const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
+function home(){
+  const t=todayIdx(),nd=Object.keys(st.done).length,pct=Math.round(nd/L.length*100);
+  let h=`<div class="card hero"><div class="stats"><div><b>${streakNow()}</b>дней подряд</div><div><b>${nd}/${L.length}</b>уроков</div><div><b>${pct}%</b>курса</div></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  h+=t>=0?`<p style="margin:0 0 12px">Сегодня: <b>урок ${t+1}. ${esc(L[t].t)}</b></p><button class="btn" data-a="open" data-i="${t}">Начать урок</button>`
+    :t===-1?`<p style="margin:0">На сегодня всё. Следующий урок откроется завтра. Пока можно повторить пройденное.</p>`
+    :`<p style="margin:0">🎉 Курс пройден! Можно повторять любые уроки.</p>`;
+  h+='</div><h2>Уроки</h2><div class="list">';
+  L.forEach((l,i)=>{const d=st.done[i],ok=unlocked(i)||d;
+    h+=`<button class="les ${d?'done':''}" ${ok?'':'disabled'} data-a="open" data-i="${i}"><span>${i+1}</span><em>${esc(l.t)}</em><small>${d?'✓ '+d.score+'/10':ok?'открыт':'🔒'}</small></button>`});
+  app.innerHTML=h+'</div><button class="link" data-a="reset" style="margin-top:14px">Начать курс сначала</button>';
+}
+function lesson(i){
+  const l=L[i];
+  app.innerHTML=`<button class="link" data-a="home">← К урокам</button><h2>Урок ${i+1}. ${esc(l.t)}</h2><div class="note">${esc(l.n)}</div><div class="words">${l.w.map(w=>`<div class="w"><div><b lang="et">${esc(w[0])}</b><span>${esc(w[1])}</span></div><button class="sp" data-a="say" data-t="${esc(w[0])}" aria-label="Послушать">🔊</button></div>`).join('')}</div><button class="btn" data-a="quiz" data-i="${i}">К упражнениям</button>`;
+}
+function build(i){
+  const cur=L[i].w.map((w,k)=>({e:w[0],r:w[1],key:i+'|'+k}));
+  const weak=shuf(st.weak.filter(k=>+k.split('|')[0]<i)).slice(0,3).map(k=>{const [a,b]=k.split('|'),w=L[a].w[b];return {e:w[0],r:w[1],key:k}});
+  let ws=weak.concat(shuf(cur));while(ws.length<10)ws=ws.concat(shuf(cur));ws=ws.slice(0,10);
+  const pool=[];for(let a=0;a<=i;a++)L[a].w.forEach(w=>pool.push({e:w[0],r:w[1]}));
+  return ws.map((w,n)=>{
+    if(n>=6)return {t:'type',p:w.r,a:w.e,key:w.key,e:w.e,r:w.r};
+    const toRu=n%2===0,ans=toRu?w.r:w.e,o=[...new Set(shuf(pool.filter(x=>(toRu?x.r:x.e)!==ans)).map(x=>toRu?x.r:x.e))].slice(0,3);
+    return {t:'mc',toRu,p:toRu?w.e:w.r,a:ans,o:shuf([ans,...o]),key:w.key,e:w.e,r:w.r};
+  });
+}
+function quiz(i){Q={i,qs:build(i),n:0,ok:0,miss:[],lock:false};ask()}
+function ask(){
+  const q=Q.qs[Q.n];Q.lock=false;
+  let h=`<button class="link" data-a="home">✕ Выйти</button><div class="prog">${Q.n+1} / ${Q.qs.length}</div><div class="card q"><div class="p">${q.t==='mc'?(q.toRu?'Что значит':'Как по-эстонски')+':':'Напиши по-эстонски:'}</div><h2${q.t==='mc'&&q.toRu?' lang="et"':''}>${esc(q.p)}</h2>`;
+  h+=q.t==='mc'?`<div class="opts">${q.o.map(o=>`<button class="opt" data-a="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+    :`<form id="f"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" lang="et" placeholder="Ответ"><button class="btn">Проверить</button></form><div class="hint">Нет букв ä ö õ ü на клавиатуре? Пиши a o u: засчитаю, но с пометкой.</div>`;
+  app.innerHTML=h+'<div id="fb"></div></div>';
+  if(q.t==='type'){$('#f').onsubmit=e=>{e.preventDefault();judge($('#inp').value)};$('#inp').focus()}
+}
+const fold=s=>s.toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+const base=s=>fold(s).replace(/ä/g,'a').replace(/[öõ]/g,'o').replace(/ü/g,'u');
+function judge(v){
+  if(Q.lock)return;Q.lock=true;
+  const q=Q.qs[Q.n];let res=0;
+  if(q.t==='mc')res=v===q.a?1:0;else if(fold(v)===fold(q.a))res=1;else if(base(v)===base(q.a))res=2;
+  const good=res>0;if(good)Q.ok++;else Q.miss.push(q);
+  const wi=st.weak.indexOf(q.key);if(good){if(wi>=0)st.weak.splice(wi,1)}else if(wi<0)st.weak.push(q.key);
+  save();
+  if(q.t==='mc')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===v)b.classList.add('bad')});
+  else{$('#inp').disabled=true;$('#f button').disabled=true}
+  const msg=res===1?'Верно!':res===2?'Почти! Правильно пишется: '+esc(q.a):'Неверно. Правильно: '+esc(q.a);
+  $('#fb').innerHTML=`<p class="${good?'good':'wrong'}">${msg}</p><p class="pair"><span lang="et">${esc(q.e)}</span> — ${esc(q.r)} <button class="sp" data-a="say" data-t="${esc(q.e)}" aria-label="Послушать">🔊</button></p><button class="btn" data-a="next">${Q.n+1<Q.qs.length?'Дальше':'Результат'}</button>`;
+}
+function next(){Q.n++;Q.n<Q.qs.length?ask():finish()}
+function finish(){
+  const sc=Q.ok,pass=sc>=7,td=ymd(new Date());
+  if(pass){
+    const prev=st.done[Q.i];if(!prev||sc>prev.score)st.done[Q.i]={score:sc,date:td};
+    if(st.last!==td){st.streak=(st.last&&days(st.last,td)===1)?st.streak+1:1;st.last=td}
+  }
+  save();
+  app.innerHTML=`<div class="card hero"><h2 style="margin-top:0">${pass?'Урок пройден! 🎉':'Почти получилось'}</h2><p class="big">${sc} из ${Q.qs.length}</p><p>${pass?'Результат сохранён.'+(todayIdx()===-1?' Следующий урок откроется завтра.':''):'Нужно минимум 7 из 10. Перечитай слова и попробуй ещё раз.'}</p>${Q.miss.length?'<div class="note"><b>Ошибки:</b><br>'+Q.miss.map(q=>`<span lang="et">${esc(q.e)}</span> — ${esc(q.r)}`).join('<br>')+'</div>':''}<button class="btn" data-a="${pass?'home':'quiz'}" data-i="${Q.i}">${pass?'К урокам':'Ещё раз'}</button>${pass?'':`<button class="link" data-a="open" data-i="${Q.i}">Перечитать слова</button>`}</div>`;
+}
+app.onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='home')home();else if(a==='open')lesson(i);else if(a==='quiz')quiz(i);else if(a==='pick')judge(b.dataset.v);
+  else if(a==='next')next();else if(a==='say')say(b.dataset.t);
+  else if(a==='reset'&&confirm('Стереть весь прогресс и начать с первого дня?')){st=fresh();save();home()}
+};
+home();
+</script>
+</body>
+</html>
